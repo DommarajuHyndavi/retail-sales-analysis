@@ -1,218 +1,389 @@
-# retail-sales-analysis
-An end-to-end retail analytics portfolio project using Python,
-PostgreSQL and exploratory data analysis (EDA) to understand order
-patterns, product performance, discounts, customer segments, regions and
-shipping preferences.
-Project status: Dataset preparation and broad EDA are completed.
-Pricing-field validation, selected data-quality checks, business
-observations, KPI calculations and structured SQL analysis remain in
-progress. This README describes work completed so far and does not
-present the project as finished.
 
-1. Project Overview
-The purpose of this project is to explore historical retail orders,
-identify useful business patterns and prepare the data for further sales
-and profitability analysis.
-Business objectives
-1. Analyse overall sales and business performance.
-2. Evaluate product performance and profitability.
-3. Evaluate discount patterns and their relationship with
-   profitability.
-4. Analyse customer segment performance.
-5. Analyse regional sales and profitability.
-6. Evaluate shipping mode usage and order performance.
-2. Dataset
-- Source: Kaggle -- Retail Orders
-- File: orders.csv
-- Records: 9,994
-- Columns: 16
-- Period: 1 January 2022 -- 31 December 2023
-- Country: United States
-- Product categories: 3
-- Product subcategories: 17
-- Customer segments: 3
-The dataset includes order dates, shipping modes, customer segments,
-location details, product categories and subcategories, prices,
-quantities and discount percentages.
-3. Tools and Technologies
-- Python: Pandas, NumPy, Matplotlib, Seaborn
-- Database: PostgreSQL 18
-- Database interface: pgAdmin 4
-- Python--PostgreSQL connection: Psycopg 3
-- Notebook: Jupyter Notebook
-- Repository: GitHub
-4. Project Workflow and Work Completed
-Step 1 -- Dataset understanding and business requirements
-- Selected the Retail Orders dataset from Kaggle.
-- Reviewed the dataset structure, columns and date range.
-- Established six business objectives.
-- Reviewed initial missing values, data types and numerical ranges.
-- Identified limitations in the available data.
-Step 2 -- Python data inspection and cleaning
-Used Pandas to load and inspect the CSV file.
-- Reviewed sample records, descriptive statistics, data types and
-  missing values.
-- Identified one missing Ship Mode value.
-- Investigated non-standard shipping-mode entries: Not Available,
-  unknown and N/A.
-- Replaced affected entries with Standard Class after comparing
-  similar records. These are imputed values; the original values
-  are unknown.
-- Converted Order Date from text to datetime in Python.
-- Checked missing values, duplicate rows, Order Id uniqueness,
-  categorical values, numerical ranges and date coverage.
-- Retained zero values in cost price and List Price; they were not
-  automatically deleted.
-- No records were deleted during this cleaning work.
-Step 3 -- PostgreSQL setup and data preparation
-- Installed PostgreSQL 18 and pgAdmin 4.
-- Created the retail_analytics database and retail schema.
-- Imported the original CSV into retail.raw_orders.
-- Created retail.cleaned_orders for prepared data.
-- Preserved the raw imported table and applied cleaning changes to the
-  cleaned table.
-- Confirmed that both tables contain 9,994 records.
-Final shipping-mode counts in retail.cleaned_orders:
+# Retail Sales & Business Performance Analysis (2022–2023)
 
-  Ship Mode            Records
-  Standard Class         5,968
-Second Class           1,945
-First Class            1,538
-Same Day                 543
-Total          9,994
-Step 4 -- PostgreSQL data validation
-- Both raw and cleaned tables contain 9,994 records.
-- All 16 columns in the cleaned table have 9,994 non-null values.
-- No complete duplicate rows were found.
-- All 9,994 Order Id values are unique.
-- Date coverage is 1 January 2022 to 31 December 2023.
-- Order Date is stored as PostgreSQL DATE.
-- Categorical whitespace checks found no leading or trailing spaces in
-  the checked fields.
-- Numerical ranges:
-  - cost price: 0--18,110
-  - List Price: 0--22,640
-  - Quantity: 1--14
-  - Discount Percent: 2--5
-- Column data types were reviewed. Postal Code remains an integer and
-  is treated as a location identifier, not a measure.
-Step 5 -- Python connection and exploratory data analysis
-Created the Jupyter Notebook Retail_Analytics_EDA.ipynb.
-- Connected Python to PostgreSQL using Psycopg 3.
-- Retrieved all records from retail.cleaned_orders into a Pandas
-  DataFrame named retail.
-- Confirmed the DataFrame contains 9,994 rows and 16 columns.
-- Converted Order Date to datetime in the DataFrame for time-based
-  analysis. This did not change the PostgreSQL table.
-- Explored order patterns across products, locations, customer
-  segments, shipping modes and time periods.
-- Created charts to make comparisons easier to interpret.
-EDA findings recorded so far
-Geographical patterns - California has the highest order-record
-count, representing 20.02% of all records. - Wyoming has the lowest
-order-record count, representing 0.01%. - Order-record counts by region:
-West 3,203; East 2,848; Central 2,323; South 1,620. - New York City has
-the highest city-level order count (915); Aberdeen has the lowest (1).
+An end-to-end retail analytics project using PostgreSQL, Python and Tableau to analyse sales performance, product profitability, discount effectiveness, customer segments, regional performance and shipping preferences.
 
-Product and category patterns - Office Supplies has the highest
-total quantity sold: 22,906 units. - Highest-quantity subcategories
-within each category: Furnishings (Furniture), Binders (Office Supplies)
-and Phones (Technology). - Lowest-quantity subcategories within each
-category: Bookcases (Furniture), Supplies (Office Supplies) and Copiers
-(Technology). - Binders has the highest subcategory order-record count
-(1,523); Copiers has the lowest (68). - Technology has the highest
-average discount by category; Office Supplies has the lowest. - Office
-Supplies has an average discount of 3.48%.
+The project demonstrates the complete analytics workflow, from raw data preparation and database management to exploratory data analysis, interactive dashboards and actionable business recommendations.
 
-Customer segment and shipping patterns - Order-record counts:
-Consumer 5,191; Corporate 3,020; Home Office 1,783. - Standard Class is
-the most frequently used shipping mode in each segment. - Same Day is
-the least frequently used shipping mode in each segment.
+**Project Status:** Completed
 
-Time-based patterns - Yearly order-record counts: 2022 -- 5,037;
-2023 -- 4,957. - Quarterly order-record counts were compared between
-2022 and 2023. - A chronological monthly revenue trend chart was created
-for January 2022 to December 2023 using the current provisional revenue
-calculation.
-EDA visualisations created
-- Category-wise quantity sold.
-- Subcategory-wise quantity sold: 2022 vs 2023.
-- Order distribution by shipping mode.
-- Segment-wise quantity sold.
-- Top 10 cities by number of orders.
-- Category-wise quantity sold across regions.
-- Category distribution across regions, measured by record count.
-- Quarterly order comparison: 2022 vs 2023.
-- Category-wise quantity contribution percentage.
-- Subcategory-wise quantity contribution percentage.
-- State-wise order distribution.
-- Subcategory-wise orders by customer segment.
-- Subcategory-wise orders by shipping mode.
-- Average discount by category, region and year.
-- Average cost price vs List Price by subcategory.
-- Average cost price vs List Price by category.
-- Monthly revenue trend from January 2022 to December 2023.
-5. Pricing Assumptions -- To Be Validated
-The dataset does not provide explicit definitions for the pricing
-fields. Current working interpretations:
-- cost price: assumed cost to acquire one unit.
-- List Price: assumed unit selling/list price before discount.
-- Discount Percent: assumed percentage discount applied to List
-  Price.
-The notebook currently uses this provisional calculation:
-Revenue = List Price * Quantity * (1 - Discount Percent / 100)
-Current calculated totals using this formula:
+## 1. Project Overview
 
-Year     Provisional calculated revenue
-2022                       5,475,541.30
-2023                       5,603,786.90
+The objective of this project is to transform historical retail order data into meaningful business insights that support data-driven decision-making.
 
-Important: These are provisional figures, not validated financial
-results. The exact meaning of the three pricing fields and the correct
-business calculation must be confirmed before reporting final revenue or
-profit. The sum of List Price values alone is not revenue.
+| Dataset Attribute | Details |
+|---|---|
+| Total Records | 9,994 |
+| Original Fields | 16 |
+| Analysis Period | January 2022 – December 2023 |
+| Market | United States |
+| Product Categories | 3 |
+| Product Subcategories | 17 |
+| Customer Segments | 3 |
+| Regions | 4 |
+| Shipping Modes | 4 |
 
-The analysis also identified 264 product/price rows in the selected
-output where both cost price and List Price are zero. Their impact
-needs investigation; they have not been removed.
-6. Data Limitations
-The dataset does not include:
-- Customer ID, so individual customer retention and RFM analysis are
-  not possible.
-- Ship Date, so delivery duration and late-delivery analysis are not
-  possible.
-- Product returns, inventory, marketing, payment or supplier
-  information.
-- Transactions from countries other than the United States.
-- More than two years of historical data.
-Customer information is limited to the three customer segments.
-Shipping-mode replacements are assumptions based on comparison groups,
-not confirmed original values.
-7. Current Status and Next Steps
-Completed
-- Dataset understanding and business objectives.
-- Python inspection and cleaning.
-- PostgreSQL database and table setup.
-- Import of raw and cleaned data.
-- Data-quality and validation checks in PostgreSQL.
-- Python connection to PostgreSQL.
-- Broad exploratory analysis and visualisations.
-- Chronological monthly revenue trend chart.
-Remaining
-1. Convert cost price, List Price and Discount Percent to
-   suitable numeric types in Python after checking their current
-   representations.
-2. Confirm or clearly document the definitions of the pricing fields.
-3. Investigate zero-price records and measure their impact.
-4. Write concise business observations for important EDA findings.
-5. Complete KPI calculations and structured SQL analysis in PostgreSQL.
-6. Continue the planned product, discount, segment, regional and
-   shipping performance analysis.
-7. Build final dashboards, recommendations and project presentation
-   after calculations have been validated.
-8. Project Approach
-This project is being developed step by step. Observed patterns are
-distinguished from assumptions, and calculated financial measures will
-remain provisional until the source-field definitions are confirmed. The
-goal is to produce findings that are understandable, traceable and
-useful for business decisions.
+## 2. Business Objectives
+
+- Analyse overall sales and business performance.
+- Evaluate product performance and profitability.
+- Assess discount patterns and their relationship with profitability.
+- Analyse customer segment performance.
+- Evaluate regional sales and profitability.
+- Analyse shipping mode preferences and financial contribution.
+
+## 3. Dataset
+
+**Source:** [Retail Orders Dataset – Kaggle](https://www.kaggle.com/datasets/ankitbansal06/retail-orders/data)
+
+**Dataset Author:** Ankit Bansal
+
+**Dataset License:** CC0 – Public Domain
+
+The dataset contains historical retail order information, including:
+
+- Order ID and order date
+- Product ID, category and subcategory
+- Customer segment
+- Country, region, state, city and postal code
+- Shipping mode
+- Cost price, list price, quantity and discount percentage
+
+Both the original and cleaned datasets are available in the [Data](./Data) folder.
+
+## 4. Tools & Technologies
+
+| Tool | Purpose |
+|---|---|
+| PostgreSQL | Data storage, cleaning and validation |
+| pgAdmin 4 | Database management and SQL execution |
+| Python | Data preparation and exploratory analysis |
+| Psycopg 3 | PostgreSQL database connectivity |
+| Pandas | Data manipulation and aggregation |
+| NumPy | Numerical operations |
+| Matplotlib | Data visualisation |
+| Seaborn | Statistical and exploratory visualisation |
+| Jupyter Notebook | Python development and analysis |
+| Tableau | Interactive dashboards and business reporting |
+| Microsoft PowerPoint | Business presentation |
+
+## 5. End-to-End Project Workflow
+
+```mermaid
+flowchart LR
+    A[Kaggle Dataset] --> B[PostgreSQL]
+    B --> C[Data Cleaning and Validation]
+    C --> D[Python and EDA]
+    D --> E[Tableau Dashboards]
+    E --> F[Business Insights]
+    F --> G[Recommendations]
+```
+
+### PostgreSQL
+
+- Created a dedicated retail analytics database and schema.
+- Imported the original CSV dataset.
+- Maintained separate raw and cleaned tables.
+- Performed data quality checks and validation.
+- Corrected missing and non-standard shipping mode values.
+- Standardised data types.
+- Exported the cleaned dataset for dashboard development.
+
+### Python
+
+- Established a PostgreSQL connection using Psycopg 3.
+- Retrieved the cleaned dataset into a Pandas DataFrame.
+- Performed additional data preparation and validation.
+- Conducted exploratory data analysis.
+- Analysed temporal, product, geographical and customer segment patterns.
+- Created visualisations using Matplotlib and Seaborn.
+
+### Tableau
+
+- Connected Tableau to the cleaned CSV exported from PostgreSQL.
+- Created calculated fields for financial performance indicators.
+- Developed four interactive business dashboards.
+- Analysed sales, profitability, discounts, regional performance, customer segments and shipping modes.
+
+## 6. Data Cleaning & Validation
+
+The following data preparation activities were performed:
+
+- Corrected missing and non-standard shipping mode values using relevant order characteristics.
+- Standardised order dates for time-based analysis.
+- Checked for duplicate records and duplicate order identifiers.
+- Validated numerical and categorical fields.
+- Investigated zero-price records and retained them for transparency.
+- Derived time-based fields and financial measures.
+
+### Data Validation Results
+
+| Validation Metric | Result |
+|---|---:|
+| Original Records | 9,994 |
+| Records Retained | 9,994 |
+| Missing Values After Cleaning | 0 |
+| Duplicate Rows | 0 |
+| Unique Order IDs | 100% |
+| Valid Shipping Modes | 4 |
+
+The original dataset was preserved separately in PostgreSQL to maintain data integrity.
+
+## 7. Exploratory Data Analysis (EDA)
+
+Python-based exploratory analysis was conducted to identify patterns, trends and relationships within the dataset.
+
+The analysis covered:
+
+- Annual, quarterly and monthly order trends
+- Product category and subcategory demand
+- Regional, state and city-level order distribution
+- Customer segment purchasing patterns
+- Shipping mode distribution
+- Discount patterns across categories and regions
+- Cost price and list price comparisons
+- Zero-price records
+
+### Key EDA Observations
+
+- Office Supplies recorded the highest quantity sold, with 22,906 units.
+- Annual order volume declined slightly from 5,037 orders in 2022 to 4,957 orders in 2023.
+- California recorded the highest order volume among states.
+- Consumer was the largest customer segment by order volume.
+- Standard Class accounted for approximately 60% of total orders.
+
+The Python notebooks are available in the [Python](./Python) folder.
+
+## 8. Key Performance Indicators
+
+| KPI | Value |
+|---|---:|
+| Total Revenue | $11.08M |
+| Total Profit | $1.04M |
+| Total Orders | 9,994 |
+| Total Units Sold | 37,873 |
+| Average Order Value | $1,108.60 |
+| Overall Profit Margin | 9.39% |
+| Average Discount | 3.48% |
+| Year-over-Year Revenue Growth | +2.34% |
+| Year-over-Year Profit Growth | +1.12% |
+| Year-over-Year Order Volume Change | -1.59% |
+
+### Financial Calculation Assumptions
+
+Due to limited pricing definitions in the source dataset, the following assumptions were used:
+
+- List Price represents the unit selling price before discount.
+- Cost Price represents the unit product cost.
+- Discount Percent represents the percentage reduction in list price.
+
+Financial measures were calculated as follows:
+
+```
+Revenue = List Price × Quantity × (1 - Discount Percent / 100)
+
+Total Cost = Cost Price × Quantity
+
+Profit = Revenue - Total Cost
+
+Profit Margin (%) = (Total Profit / Total Revenue) × 100
+
+Average Order Value = Total Revenue / Total Orders
+```
+
+Profit represents estimated product-level profit rather than net business profit, as operating expenses and shipping costs are not available.
+
+## 9. Tableau Dashboards
+
+Four interactive dashboards were developed to address the business objectives.
+
+### Dashboard 1: Executive Sales Performance
+
+![Executive Overview](Tableau/Executive%20Overview.png)
+
+**Analysis Covered:**
+
+- Overall financial and order KPIs
+- Monthly revenue trends
+- Quarterly and yearly revenue comparisons
+- Revenue and profit growth
+
+**Key Insight:** Revenue increased by 2.34% in 2023, while profit grew by only 1.12%, indicating a slight decline in overall profit margin.
+
+### Dashboard 2: Product Performance & Discount Analysis
+
+![Product and Discount Analysis](Tableau/Product%20%26%20Discount%20Analysis.png)
+
+**Analysis Covered:**
+
+- Revenue by product category
+- Profit by subcategory
+- Top revenue-generating products
+- Loss-making products
+- Product revenue versus profit
+- Discount ranges and profit margins
+
+**Key Insights:**
+
+- Technology generated the highest category revenue of approximately $3.93M.
+- Chairs and Phones were the leading subcategories by total profit.
+- Higher discount ranges were associated with lower profit margins.
+- The 4%–5% discount range recorded a profit margin of 8.54%, compared with 10.71% for the 2% to below 3% range.
+
+### Dashboard 3: Regional & Customer Segment Performance
+
+![Regional and Customer Segment Performance](Tableau/Regional%20%26%20Customer%20Segment%20Performance%20Analysis.png)
+
+**Analysis Covered:**
+
+- Regional revenue and profit
+- Regional profit margins
+- Top revenue-generating states
+- Customer segment revenue and profitability
+
+**Key Insights:**
+
+- West generated the highest regional revenue of approximately $3.47M.
+- South recorded the highest regional profit margin of 10.31%.
+- California generated approximately $2.22M in revenue.
+- Consumer generated the highest segment revenue of $5.61M.
+- Corporate recorded the highest segment profit margin of 9.74%.
+
+### Dashboard 4: Shipping Mode & Order Performance
+
+![Shipping Mode and Order Performance](Tableau/Shipping%20Mode%20%26%20Order%20Performance%20Analysis.png)
+
+**Analysis Covered:**
+
+- Order distribution by shipping mode
+- Revenue by shipping mode
+- Profit by shipping mode
+- Shipping mode profit margins
+
+**Key Insights:**
+
+- Standard Class accounted for 59.72% of total orders.
+- Standard Class generated approximately $6.65M in revenue.
+- Standard Class recorded the highest profit margin of 9.47%.
+- Same Day recorded the lowest order share and profit margin of 8.77%.
+
+**Tableau Public:** [View Tableau Profile](https://public.tableau.com/app/profile/dommaraju.hyndavi/vizzes)
+
+## 10. Key Business Findings
+
+| Business Area | Finding |
+|---|---|
+| Sales Performance | Revenue increased despite a decline in order volume. |
+| Profitability | Profit growth was slower than revenue growth. |
+| Product Performance | Technology led revenue, while Chairs and Phones led subcategory profit. |
+| Discount Effectiveness | Higher discount ranges were associated with lower profit margins. |
+| Regional Performance | West led revenue, while South achieved the highest profit margin. |
+| Customer Segments | Consumer led revenue, while Corporate achieved the highest profit margin. |
+| Shipping Performance | Standard Class dominated order volume and financial contribution. |
+
+## 11. Business Recommendations
+
+### Improve Revenue Quality
+
+Investigate changes in average order value, product mix and profitability to support sustainable revenue growth.
+
+### Optimise Product Portfolio
+
+Prioritise profitable products and investigate the pricing and cost structure of loss-making items.
+
+### Refine Discount Strategy
+
+Evaluate discount effectiveness through comparable product-level analysis before expanding promotional offers.
+
+### Strengthen Regional Performance
+
+Investigate profitability gaps in high-revenue regions and identify growth opportunities in higher-margin markets.
+
+### Enhance Customer Segment Strategy
+
+Develop segment-specific strategies based on purchasing patterns, revenue contribution and profitability.
+
+### Evaluate Shipping Strategy
+
+Investigate shipping costs, delivery times and service quality before making operational changes.
+
+## 12. Data Limitations
+
+- Pricing field definitions are not fully documented in the source dataset.
+- The absence of customer identifiers limits individual customer and retention analysis.
+- Delivery dates and shipping costs are unavailable.
+- Returns and cancellations are not included.
+- The business reason behind zero-price records is unknown.
+- The dataset is restricted to the United States and the 2022–2023 period.
+- Operating expenses are unavailable, limiting net profitability analysis.
+
+The findings represent observed historical patterns. Associations between discounts, shipping modes and profitability should not be interpreted as proven causal relationships.
+
+## 13. Repository Structure
+
+```
+retail-sales-analysis/
+│
+├── Data/
+│   └── Raw and cleaned datasets
+│
+├── Documentation/
+│   ├── Retail_Analytics_Final_Documentation.pdf
+│   └── Retail_Analytics_Presentation.pptx
+│
+├── Python/
+│   ├── Retail_Analytics_connection.ipynb
+│   ├── Retail_analytics_EDA.ipynb
+│   └── Retail_order_data_cleaning.ipynb
+│
+├── SQL/
+│   └── PostgreSQL scripts
+│
+├── Tableau/
+│   ├── Executive Overview.png
+│   ├── Product & Discount Analysis.png
+│   ├── Regional & Customer Segment Performance Analysis.png
+│   └── Shipping Mode & Order Performance Analysis.png
+│
+└── README.md
+```
+
+## 14. Project Resources
+
+| Resource | Link |
+|---|---|
+| Original Dataset | [Kaggle Dataset](https://www.kaggle.com/datasets/ankitbansal06/retail-orders/data) |
+| Raw and Cleaned Data | [Data Folder](./Data) |
+| PostgreSQL Scripts | [SQL Folder](./SQL) |
+| Python Notebooks | [Python Folder](./Python) |
+| Dashboard Screenshots | [Tableau Folder](./Tableau) |
+| Technical Documentation | [View Project Report](./Documentation/Retail_Analytics_Final_Documentation.pdf) |
+| Business Presentation | [Download Presentation](./Documentation/Retail_Analytics_Presentation.pptx) |
+| Tableau Public | [Tableau Profile](https://public.tableau.com/app/profile/dommaraju.hyndavi/vizzes) |
+
+## 15. Skills Demonstrated
+
+- SQL and relational database management
+- Data cleaning and transformation
+- Data quality validation
+- PostgreSQL and Python integration
+- Exploratory data analysis
+- Business KPI development
+- Financial performance analysis
+- Data visualisation and dashboard development
+- Business problem-solving
+- Analytical storytelling
+- Technical documentation
+- Stakeholder-oriented presentation
+
+## 16. Conclusion
+
+This project demonstrates the application of an end-to-end analytics workflow to transform raw retail data into meaningful business insights.
+
+By combining PostgreSQL, Python and Tableau, the project integrates technical implementation, analytical reasoning, business intelligence and actionable recommendations to support informed decision-making.
+
+---
+
+**Author:** Dommaraju Hyndavi
+
+**Project Type:** End-to-End Data Analytics Portfolio Project
